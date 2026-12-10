@@ -5,7 +5,7 @@ export const createConversation = async (req, res) => {
         const userId = req.headers["x-user-id"]
         console.log("userId", userId)
 
-        const conversation = Conversation.create({
+        const conversation = await Conversation.create({
             userId: userId
         })
 
