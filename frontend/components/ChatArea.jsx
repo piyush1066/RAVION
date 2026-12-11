@@ -13,13 +13,20 @@ function ChatArea() {
 
   useEffect(() => {
     const getMesg = async () => {
-      if (selectedConversation) {
-        const data = await getMessages(setSelectedConversation._id)
+      if (!selectedConversation?._id) {
+        dispatch(setMessages([]))
+        return
+      }
+
+      try {
+        const data = await getMessages(selectedConversation._id)
         dispatch(setMessages(data))
+      } catch (error) {
+        console.error("Failed to load conversation messages:", error)
       }
     }
     getMesg()
-  }, [selectedConversation])
+  }, [dispatch, selectedConversation?._id])
   return (
     <div className='flex-1 flex flex-col'>
       <Nav />

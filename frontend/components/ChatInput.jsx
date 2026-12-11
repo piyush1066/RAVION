@@ -1,7 +1,33 @@
-import { Mic, Paperclip } from 'lucide-react'
-import React from 'react'
+import { Mic, Paperclip, Send } from 'lucide-react'
+import React, { useState } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
+import sendMessage from '../src/features/sendMessage.js'
+import { setMessages } from '../src/redux/messageSlice'
 
 function ChatInput() {
+    const [value , setValue] =useState("")
+    const { selectedConversation } = useSelector(state => state.conversation)
+    const { messages } = useSelector(state => state.message)
+    const dispatch = useDispatch()
+    const handleSendMessage=async () => {
+        const prompt = value.trim()
+        if (!prompt || !selectedConversation?._id) return
+        const payload ={
+          prompt, conversationId:selectedConversation._id
+        }
+        try {
+          const response = await sendMessage(payload)
+          console.log("AI response:", response)
+          dispatch(setMessages([
+            ...messages,
+            { role: "user", content: prompt },
+            { role: "assistant", content: response },
+          ]))
+          setValue("")
+        } catch (error) {
+          console.error("Failed to get AI response:", error.response?.data || error.message)
+        }
+    }
   return (
     <div className='w-full overflow-hidden px-3 md:px-5 py-4 border-t border-white/[0.06] bg-[#0d0f14]'>
 
@@ -10,6 +36,8 @@ function ChatInput() {
     <textarea
       className='w-full bg-transparent outline-none resize-none text-slate-200 placeholder:text-slate-600 leading-relaxed [scrollbar-width:none] [&::-webkit-scrollbar]:hidden disabled:opacity-50'
       placeholder='Ask anything...'
+      onChange={(e)=>setValue(e.target.value)}
+      value={value}
     />
 
     <div className='flex items-center justify-between'>
@@ -17,9 +45,13 @@ function ChatInput() {
             <button className='flex items-center justify-center w-8 h-8 rounded-lg text-slate-600 hover:text-slate-400 hover:bg-white/[0.05] border border-transperent hover:border-white/[0.06] transition-all duration-150 bg-transperent cursor-pointer '><Paperclip size={16}/></button>
             <button className='flex items-center justify-center w-8 h-8 rounded-lg text-slate-600 hover:text-slate-400 hover:bg-white/[0.05] border border-transperent hover:border-white/[0.06] transition-all duration-150 bg-transperent cursor-pointer '><Mic size={16}/></button>
         </div>
-        <div>
 
-        </div>
+        <button type="button"
+        onClick={handleSendMessage}
+        disabled={!value.trim()}
+        className={`flex items-center justify-center w-8 h-8 rounded-lg border-none cursor-pointer transition-all duration-150 ${value.trim()? "bg-linear-to-br from-indigo-500 to-violet-700 hover:opacity-90 text-white" : "bg-white/[0.05] text-slate-600 cursor-not-allowed"}`}>
+            <Send size={15}/>
+        </button>
     </div>
 
   </div>

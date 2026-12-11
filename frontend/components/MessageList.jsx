@@ -1,11 +1,20 @@
 import React from 'react'
 import { useSelector } from 'react-redux'
 import MesageBubble from './MesageBubble.jsx'
+import { useEffect } from 'react'
+import { useRef } from 'react'
+
 
 function MessageList() {
     const { selectedConversation } = useSelector(state => state.conversation)
 
     const { messages } = useSelector(state => state.message)
+    const bottomRef = useRef(null)
+    useEffect(() => {
+        bottomRef.current?.scrollIntoView({
+            behavior: "smooth"
+        });
+    }, [messages]);
   return (
     
     <div className='flex-1 overflow-y-auto px-6 py-6 space-y-5 [scrollbar-width:none] [$:: -webkit-scolllbar]:hidden'>
@@ -20,7 +29,8 @@ function MessageList() {
             <div className='flex flex-wrap justify-center gap-2 mt-1'>
                 {["whats gold rate today?", "explain DBMS?", "what is javascript"].map((s)=>{
                     return (
-                        <button className="text-[12px] text-slate-400 bg-white/[0.04] border border-white/[0.07] px-3 py-1.5 rounded-lg hover:bg-white/[0.08] hover:text-slate-200 transition-colors duration-150 cursor-pointer">
+                        <button type="button"
+                        className="text-[12px] text-slate-400 bg-white/[0.04] border border-white/[0.07] px-3 py-1.5 rounded-lg hover:bg-white/[0.08] hover:text-slate-200 transition-colors duration-150 cursor-pointer">
                         {s}
                     </button>
                     )
@@ -29,10 +39,12 @@ function MessageList() {
 
         </div>
         :
-        <div>
-            {messages.map((msg,i)=>{
-                <MesageBubble role={msg.role} content={msg.content}/>
-            })}
+        <div className="flex flex-col gap-4">
+            {messages.map((msg, i) => (
+                <MesageBubble key={msg._id || `${msg.role}-${i}`} role={msg.role} content={msg.content}/>
+            ))}
+
+            <div ref={bottomRef} />
         </div>
     }
       

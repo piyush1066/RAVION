@@ -1,11 +1,12 @@
-import { chatAgent } from "../agents/chat.agent"
-import { codingAgent } from "../agents/coding.agent"
-import { visionAgent } from "../agents/vision.agent"
-import { pdfAgent } from "../agents/pdf.agent"
-import { pptAgent } from "../agents/ppt.agent"
-import { searchAgent } from "../agents/search.agent"
-import { router } from "./router"
-
+import { chatAgent } from "../agents/chat.agent.js"
+import { codingAgent } from "../agents/coding.agent.js"
+import { visionAgent } from "../agents/vision.agent.js"
+import { pdfAgent } from "../agents/pdf.agent.js"
+import { pptAgent } from "../agents/ppt.agent.js"
+import { searchAgent } from "../agents/search.agent.js"
+import { router } from "./router.js"
+import { StateGraph } from "@langchain/langgraph";
+import { agentState } from "./state.js";
 
 
 
@@ -20,7 +21,7 @@ workflow.addNode("ppt", pptAgent)
 workflow.addNode("vision", visionAgent)
 
 workflow.addEdge("__start__", "router")
-workflow.addConditionalEdge("router", (state)=>{
+workflow.addConditionalEdges("router", (state)=>{
     switch (state.agent) {
         case "chat":
             return "chat";
@@ -48,7 +49,7 @@ workflow.addConditionalEdge("router", (state)=>{
 
 workflow.addEdge("search", "chat")
 workflow.addEdge("chat", "__end__")
-workflow.addEdge("coding", "__end")
+workflow.addEdge("coding", "__end__")
 workflow.addEdge("ppt", "__end__")
 workflow.addEdge("pdf", "__end__")
 workflow.addEdge("vision", "__end__")

@@ -1,8 +1,8 @@
-import mongoose,  from "mongoose";
+import mongoose  from "mongoose";
 
 const messageSchema = new mongoose.Schema({
     conversationId:{
-        type: Mongoose.Schema.Types.ObjectId,
+        type: mongoose.Schema.Types.ObjectId,
         ref:"Conversation"
     },
     role:{
