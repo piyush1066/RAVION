@@ -30,7 +30,7 @@ function MessageList() {
                 {["whats gold rate today?", "explain DBMS?", "what is javascript"].map((s)=>{
                     return (
                         <button type="button"
-                        className="text-[12px] text-slate-400 bg-white/[0.04] border border-white/[0.07] px-3 py-1.5 rounded-lg hover:bg-white/[0.08] hover:text-slate-200 transition-colors duration-150 cursor-pointer">
+                        className="text-[12px] text-slate-400  px-3 py-1.5 rounded-lg hover:bg-white/[0.08] hover:text-slate-200 transition-colors duration-150 cursor-pointer">
                         {s}
                     </button>
                     )
@@ -39,9 +39,9 @@ function MessageList() {
 
         </div>
         :
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-4 space-y-5">
             {messages.map((msg, i) => (
-                <MesageBubble key={msg._id || `${msg.role}-${i}`} role={msg.role} content={msg.content}/>
+                <MesageBubble key={msg._id || `${msg.role}-${i}`} role={msg.role} content={msg.content} images={msg.images || []}/>
             ))}
 
             <div ref={bottomRef} />

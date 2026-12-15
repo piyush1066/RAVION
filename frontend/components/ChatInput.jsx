@@ -41,7 +41,9 @@ function ChatInput() {
     const prompt = value.trim()  
     if (!prompt || !conversation?._id) return
     const payload = {
-      prompt, conversationId: conversation._id
+      prompt,
+      conversationId: conversation._id,
+      ...(selectedAgent === "search" ? { agent: "search" } : {})
     }
     try {
       const response = await sendMessage(payload)
@@ -49,7 +51,7 @@ function ChatInput() {
       dispatch(setMessages([
         ...messages,
         { role: "user", content: prompt },
-        { role: "assistant", content: response },
+        { role: "assistant", content: response.answer , images:response.images},
       ]))
       setValue("")
     } catch (error) {

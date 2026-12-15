@@ -6,7 +6,29 @@ export const  chatAgent=async (state)=>{
     const llm = await getModel("chat")
     const history = await getMemory(state.conversationId)
 
+    const searchContext = state.searchResults ? `
+    Web Search Results (retrieved just now)
+    ${JSON.stringify({
+        answer: state.searchResults.answer,
+        results: (state.searchResults.results ?? []).map(({ title, url, content, publishedDate }) => ({
+            title,
+            url,
+            content,
+            publishedDate
+        }))
+    })}
+    Answer using these current search results. Include the source URLs as links when relevant.
+    ` : ""
+
     const systemPrompt = `you are RAVION, an intelligent ai assistant
+
+
+    ${searchContext}
+
+    IF searchContext exists:
+    -Use search results to answer.
+    -do not mention internal tools.
+
 
     
 
@@ -100,10 +122,11 @@ IMPORTANT:
     ]
 
     history.forEach(msg => {
-        if(msg.role=="user"){
+        if (typeof msg?.content !== "string" || !msg.content.trim()) return;
+        if(msg.role==="user"){
             messages.push(new HumanMessage(msg.content))
         }
-        if(msg.role=="assistant"){
+        if(msg.role==="assistant"){
             messages.push(new AIMessage(msg.content))
         }
     });
