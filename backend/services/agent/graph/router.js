@@ -1,6 +1,14 @@
 import { getModel } from "../config/llmModels.js"
 
 export const router = async (state) => {
+
+    if(state.agent && state.agent!=="auto"){
+        return {
+            ...state, 
+            state:state.agent
+        }
+    }
+
     const llm = await getModel("router")
     const prompt = `you are an agent router.
 

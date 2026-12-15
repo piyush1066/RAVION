@@ -19,8 +19,11 @@ function ChatArea() {
       }
 
       try {
-        const data = await getMessages(selectedConversation._id)
+        if(selectedConversation){
+          if(selectedConversation.title=="New Chat")return;
+          const data = await getMessages(selectedConversation._id)
         dispatch(setMessages(data))
+        }
       } catch (error) {
         console.error("Failed to load conversation messages:", error)
       }

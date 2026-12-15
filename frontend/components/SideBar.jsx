@@ -16,23 +16,34 @@ function SideBar() {
     state => state.conversation
   )
   const { userData } = useSelector(state => state.user)
+  const userId = userData?._id || userData?.userId
 
   useEffect(() => {
+    let cancelled = false
+
+    dispatch(setSelectedConversation(null))
+    dispatch(setConversations([]))
+
+    if (!userId) {
+      return () => {
+        cancelled = true
+      }
+    }
+
     const getCon = async () => {
       try {
         const data = await getConversation();
-        dispatch(setConversations(data));
-
-        if (data.length > 0 && !selectedConversation) {
-          dispatch(setSelectedConversation(data[0]));
-        }
-      } catch (error) {
-        console.error(error);
+        if (!cancelled) dispatch(setConversations(data));
+      }catch (error) {
+        if (!cancelled) console.error(error);
       }
     };
 
     getCon();
-  }, [dispatch, userData?._id]);
+    return () => {
+      cancelled = true
+    }
+  }, [dispatch, userId]);
 
   const handleCreateConversation = async () => {
     try {
@@ -64,7 +75,7 @@ function SideBar() {
           </>}
           {!collapsed && <button className='hidden lg:flex items-center justify-center w-7 h-7 rounded-lg text-slate-500 border-none cursor-pointer hover:text-slate-200 hover:bg-white/[0.05] transition-colors duration-150 bg-transparent'
             onClick={() => {
-              handleCreateConversation();
+              dispatch(setSelectedConversation(null)) ;
             }}
           ><PenBoxIcon size={14} /></button>}
 
@@ -74,7 +85,7 @@ function SideBar() {
         {/* new chat */}
         <div className={`${collapsed ? "px-2" : "px-4"} pt-4 pb-1`}>
           <button title="New Chat" aria-label="New Chat" className={`w-full flex items-center justify-center ${collapsed ? "px-0" : "gap-2"} text-sm font-medium text-white bg-gradient-to-br from-indigo-500 to-violet-700 rounded-xl py-[10px] border-none cursor-pointer hover:opacity-90 transition-opacity duration-150`}
-            onClick={() => handleCreateConversation()}>
+            onClick={() => dispatch(setSelectedConversation(null))}>
             <Plus size={15} />{!collapsed && "New Chat"}
           </button>
 

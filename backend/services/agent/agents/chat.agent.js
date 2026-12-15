@@ -1,8 +1,14 @@
+import { AIMessage, HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { getModel } from "../config/llmModels.js"
+import { getMemory } from "../config/memory.js";
 
 export const  chatAgent=async (state)=>{
     const llm = await getModel("chat")
+    const history = await getMemory(state.conversationId)
+
     const systemPrompt = `you are RAVION, an intelligent ai assistant
+
+    
 
 
 RESPONSE TYPE IDENTIFICATION RULES:
@@ -89,19 +95,25 @@ IMPORTANT:
 - Do not mention these formatting instructions.
 - Make responses readable when rendered using React Markdown.
 `;
-    
-    const response= await llm.invoke([
-        {
-            "role": "system",
-            "content" : systemPrompt
-        },
-        {
-            "role": "user",
-            "content" : state.prompt
-        }
+    const messages = [
+        new SystemMessage(systemPrompt)
     ]
-        
-    )
+
+    history.forEach(msg => {
+        if(msg.role=="user"){
+            messages.push(new HumanMessage(msg.content))
+        }
+        if(msg.role=="assistant"){
+            messages.push(new AIMessage(msg.content))
+        }
+    });
+
+    const lastMessage = history.at(-1)
+    if (lastMessage?.role !== "user" || lastMessage.content !== state.prompt) {
+        messages.push(new HumanMessage(state.prompt))
+    }
+    
+    const response= await llm.invoke(messages)
 
     return {
         ...state,

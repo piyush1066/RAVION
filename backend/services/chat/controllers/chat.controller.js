@@ -37,8 +37,8 @@ export const getConversations = async (req, res) => {
 
 export const updateConversation = async (req, res) => {
     try {
-        const { id, title } = req.body
-        const conversation = await Conversation.findByIdAndUpdate(id,{
+        const { conversationId, title } = req.body
+        const conversation = await Conversation.findByIdAndUpdate(conversationId,{
             title
         })
         return res.status(200).json(conversation)
@@ -69,7 +69,7 @@ export const getMessages = async (req, res) => {
 
         const messages = await Message.find({
             conversationId
-        })
+        }).sort({ createdAt: 1 })
 
         return res.status(200).json(messages)
     } catch (error) {
